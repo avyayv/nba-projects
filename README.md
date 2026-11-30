@@ -13,7 +13,7 @@ its own repo; they were merged here with their full commit histories.
 | [`tracking/`](tracking) | Small package for SportVU tracking data: true shot times, ball handler and defender, animated court plots | |
 
 The raw tracking and play-by-play data behind `shot-determinants/` (about 6 GB) stays in
-its own repo, [NBAShotDeterminantsData](https://github.com/avyayv/NBAShotDeterminantsData).
+its own repo, [nba-data](https://github.com/avyayv/nba-data).
 
 ## History
 
