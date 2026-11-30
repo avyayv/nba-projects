@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elam Ending Odds</title>
+<meta name="description" content="Exact win probabilities under the Elam ending, solved in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23d4621b'/%3E%3Cpath d='M2 12h20M12 2v20M5 5c3 3 3 11 0 14M19 5c-3 3-3 11 0 14' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site-head"></header>
+<main><div class="wrap">
+<section class="page-head">
+  <div class="eyebrow"><span>Project 1</span><span class="dot"></span><span>March 2020</span><span class="dot"></span><a href="https://analyzeball.com/2020/03/15/elam-ending-analytics/">Original post</a></div>
+  <h1>Win probability <em>without a clock</em></h1>
+  <p class="lede">The Elam ending, used in the 2020 All-Star Game, switches off the clock and sets a target score: first team to reach it wins. With no clock, the only things that matter are the two scores and who has the ball, which makes the odds an exact calculation instead of a simulation.</p>
+</section>
+
+<section class="block">
+  <div class="split">
+    <div class="text">
+      <h2>Pick a score</h2>
+      <p>Each square is a score. Rows are the team <strong>with the ball</strong>, columns the team <strong>without it</strong>, and the colour is the chance the team with the ball wins. Both teams are league-average overtime teams: a possession scores 0, 1, 2, 3 or 4 points 50.5%, 3.1%, 32.5%, 13.7% and 0.2% of the time.</p>
+      <p>Change the target, or how often each team shoots threes, and the grid re-solves instantly.</p>
+      <div class="stat-row" style="grid-template-columns:1fr">
+        <div class="stat"><div class="k" id="pick-label">With the ball, 4 to 8</div><div class="v" id="pick-v">–</div><div class="d" id="pick-d"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="controls">
+        <label class="field" style="flex:1"><div class="field-row"><span>Target score</span><span class="val" id="t-v">11</span></div><input type="range" id="t" min="5" max="24" value="11"></label>
+        <label class="field" style="flex:1"><div class="field-row"><span>Ball team: 3PT share</span><span class="val" id="a-v">league</span></div><input type="range" id="a" min="0" max="100" value="-1" step="5"></label>
+        <label class="field" style="flex:1"><div class="field-row"><span>Other team: 3PT share</span><span class="val" id="b-v">league</span></div><input type="range" id="b" min="0" max="100" value="-1" step="5"></label>
+        <button class="btn" id="reset" type="button">Reset</button>
+      </div>
+      <div class="chart" id="grid"></div>
+      <div class="legend" id="grid-legend"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="grid-2">
+    <div>
+      <h2>Is a four-point lead safer with a clock?</h2>
+      <p class="muted">The original post's headline chart. The leading team is up four and the trailing team has the ball. On the left, regular overtime at various times remaining (from 2020 play-by-play). On the right, the Elam ending at various scores toward 11. Under Elam the lead is worth 77% to 90% depending on the score, about what it's worth with two to four minutes left in a normal overtime. It never becomes the near-certainty a four-point lead with 20 seconds left is.</p>
+      <div class="panel"><div class="chart" id="lead"></div><div class="legend" id="lead-legend"></div></div>
+    </div>
+    <div>
+      <h2>Should you shoot more threes?</h2>
+      <p class="muted">Chance of winning an 11-point Elam game from 0–0, without the opening possession, as a team's share of threes changes. Both teams make 50% of twos and 35% of threes (1.0 and 1.05 points a shot), and the opponent takes the league's 37.5% of its shots from three. More threes help, a little, peaking at about 85% of shots.</p>
+      <div class="panel"><div class="chart" id="threes"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="split">
+    <div class="text">
+      <h2>Looking back</h2>
+      <p>The model was right. What changed is how it's computed and how sure we can be of the numbers.</p>
+    </div>
+    <ol class="lessons">
+      <li><strong>Simulation was the slow, noisy way to get an exact answer.</strong>Every question ran 100,000 simulated games, about ±0.25 percentage points of noise each, and minutes of compute for the 3-point chart. The game state is just (your score, their score, who has the ball), so the probabilities solve a small linear system: about 240 equations for a target of 11, solved in under a millisecond. That's what runs in your browser above.</li>
+      <li><strong>The command-line tool's result was right, but for an accidental reason.</strong><code>winp.py</code> counted a win for each team whenever its score was ≥ 11 at the end of a loop step, which works only because the loop stops as soon as one team gets there.</li>
+      <li><strong>The three-point chart compared two different kinds of team.</strong>The shooting team used the 50%/35% assumptions while its opponent used the real overtime numbers, which score about 0.08 points more a possession. Every point on the old curve was a team at a built-in disadvantage. Now both sides use the same assumptions.</li>
+      <li><strong>Two versions of <code>sim()</code> lived in the notebook.</strong>The second one, which tracked shot counts, silently replaced the first and hardcoded the target to 11.</li>
+    </ol>
+  </div>
+  <pre><code>uv run python -m nbaprojects.elam 4 8 --target 11
+Team with the ball:    17.7%
+Team without the ball: 82.3%</code></pre>
+</section>
+
+<nav class="pager" aria-label="More projects"></nav>
+</div></main>
+<footer class="site-foot"></footer>
+<script type="module" src="js/elam.js"></script>
+</body>
+</html>

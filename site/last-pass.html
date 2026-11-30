@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Pass</title>
+<meta name="description" content="Where the pass before every shot came from, from 2015-16 SportVU tracking.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23d4621b'/%3E%3Cpath d='M2 12h20M12 2v20M5 5c3 3 3 11 0 14M19 5c-3 3-3 11 0 14' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site-head"></header>
+<main><div class="wrap">
+<section class="page-head">
+  <div class="eyebrow"><span>Project 4</span><span class="dot"></span><span>July 2020</span><span class="dot"></span><a href="https://analyzeball.com/2020/07/05/where-do-assists-come-from-part-2/">Original post</a></div>
+  <h1>Where the <em>last pass</em> comes from</h1>
+  <p class="lede">SportVU cameras tracked every player and the ball 25 times a second in 2015-16. For each shot in 631 of those games, find the release, walk back through the shooter's touch to the teammate who passed them the ball, and mark where everyone stood. 65,000 passes later, you can see how a team or a player sets up shots.</p>
+</section>
+
+<section class="block">
+  <div class="split">
+    <div>
+      <div class="panel">
+        <div class="controls" style="display:grid;grid-template-columns:1fr;gap:12px">
+          <label class="field">Shot type<select id="f-zone"><option value="-1">All shots</option></select></label>
+          <div class="field">Result<div class="seg" id="f-made" role="group" aria-label="Result"><button type="button" data-v="-1" aria-pressed="true">All</button><button type="button" data-v="1" aria-pressed="false">Makes</button><button type="button" data-v="0" aria-pressed="false">Misses</button></div></div>
+          <div class="field">Passer position<div class="seg" id="f-pos" role="group" aria-label="Passer position"><button type="button" data-v="-1" aria-pressed="true">All</button><button type="button" data-v="0" aria-pressed="false">Guards</button><button type="button" data-v="1" aria-pressed="false">Forwards</button><button type="button" data-v="2" aria-pressed="false">Centers</button></div></div>
+          <div class="field">Credit<div class="seg" id="f-ast" role="group" aria-label="Assist credit"><button type="button" data-v="-1" aria-pressed="true">All passes</button><button type="button" data-v="1" aria-pressed="false">Official assists</button><button type="button" data-v="0" aria-pressed="false">Unassisted makes</button></div></div>
+          <div class="field">Shooter's touch<div class="seg" id="f-touch" role="group" aria-label="Touch time"><button type="button" data-v="-1" aria-pressed="true">Any</button><button type="button" data-v="0" aria-pressed="false">Under 1 s</button><button type="button" data-v="1" aria-pressed="false">1–2 s</button><button type="button" data-v="2" aria-pressed="false">2 s+</button></div></div>
+          <label class="field">Team<select id="f-team"><option value="-1">All teams</option></select></label>
+          <label class="field">Passer<select id="f-passer"><option value="-1">Anyone</option></select></label>
+          <div class="field">Show<div class="seg" id="f-show" role="group" aria-label="Layer"><button type="button" data-v="pass" aria-pressed="true">Where the pass came from</button><button type="button" data-v="shot" aria-pressed="false">Where the shot was</button></div></div>
+        </div>
+      </div>
+      <div class="stat-row" id="lp-stats" style="grid-template-columns:repeat(3,1fr)"></div>
+    </div>
+    <div class="panel">
+      <h3 id="map-title">Where the pass came from</h3>
+      <div class="sub" id="map-sub"></div>
+      <div class="chart" id="map"></div>
+      <div class="legend" id="map-legend"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>By shot type</h2>
+  <p class="muted text" id="mult-text">Passer locations for each kind of shot (all teams, all results).</p>
+  <div class="grid-3" id="multiples" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))"></div>
+</section>
+
+<section class="block">
+  <div class="split">
+    <div class="text">
+      <h2>Looking back</h2>
+      <p>The 2020 pipeline was built on the same broken shot detector as the shot model, so the extraction was rewritten and re-run on all 6 GB of tracking data.</p>
+      <div class="stat-row" id="lp-check" style="grid-template-columns:1fr 1fr"></div>
+    </div>
+    <ol class="lessons">
+      <li><strong>It used the poster's shot detector,</strong> which counted its index from the wrong end of its window. Every pass was located relative to the wrong moment.</li>
+      <li><strong>It stopped at the shooter's first touch, not their last.</strong>Walking forward from five seconds before the shot, it stopped the first time the shooter was nearest the ball. If they touched it, gave it up and got it back, it found the wrong pass, and if they'd had it all along it found nothing. The rewrite walks back from the release through the shooter's dribbles to the catch.</li>
+      <li><strong>It never checked the passer was a teammate,</strong> so steals, blocks and rebounds counted as passes. Now they're dropped.</li>
+      <li><strong>It called every pass an assist.</strong>It read the play-by-play's assist credit and never used it. Now each pass says whether the scorer credited an assist, and when they did, the tracked passer is the credited player <span id="match-inline"></span> of the time.</li>
+      <li><strong>The pipeline was deleted from the repo</strong> in a cleanup commit, leaving only its output. The 2020 output is kept in <code>data/last-pass/2020/</code> for comparison.</li>
+    </ol>
+  </div>
+</section>
+
+<nav class="pager" aria-label="More projects"></nav>
+</div></main>
+<footer class="site-foot"></footer>
+<script type="module" src="js/lastpass.js"></script>
+</body>
+</html>

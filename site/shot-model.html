@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump Shot Model</title>
+<meta name="description" content="What makes a jumper go in: XGBoost and SHAP on tracking data, rebuilt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23d4621b'/%3E%3Cpath d='M2 12h20M12 2v20M5 5c3 3 3 11 0 14M19 5c-3 3-3 11 0 14' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site-head"></header>
+<main><div class="wrap">
+<section class="page-head">
+  <div class="eyebrow"><span>Project 5</span><span class="dot"></span><span>CMSAC 2020 poster</span><span class="dot"></span><a href="http://www.stat.cmu.edu/cmsac/poster2020/posters/Varadarajan-NBAShotProb.pdf">Original poster (PDF)</a></div>
+  <h1>What makes a <em>jumper</em> go in?</h1>
+  <p class="lede">An XGBoost model on SportVU tracking features (how close the defender is, how much ground they made up in the last second, how far the shot is, who's shooting), read with SHAP values. Re-running it turned up a problem upstream: the data behind the poster had found the wrong moment for most shots. So the dataset was rebuilt from the raw tracking first.</p>
+</section>
+
+<section class="block">
+  <div class="stat-row" id="sm-stats"></div>
+</section>
+
+<section class="block">
+  <div class="split">
+    <div class="text">
+      <h2>Finding the release</h2>
+      <p>The play-by-play says when a shot happened to the nearest second, typed by a scorer, and is often a couple of seconds off. So the tracking data has to find the exact moment the ball left the shooter's hands: that's when the defender distance is measured.</p>
+      <p>The ball's highest point within five seconds is the shot. The release is the last moment before it that the ball was still in someone's hands (within 2 ft of a player, below 9.5 ft). A shot is kept only if that player is the one the play-by-play names. Drag across the chart to scrub the play.</p>
+    </div>
+    <div class="panel">
+      <div id="replay"></div>
+      <h3 style="margin-top:18px">Ball height</h3>
+      <div class="chart" id="height"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>Two versions of the same season</h2>
+  <p class="muted text">Make rate by distance, from the data behind the poster and from the rebuild. Real shooting falls off steadily with distance. The poster's data gets <em>better</em> past 26 feet and makes 44% of shots from 28–32 ft, a sign the "shot location" was usually the ball in flight or a rebound, not the shooter.</p>
+  <div class="grid-2">
+    <div class="panel"><h3>Make rate by shot distance</h3><div class="legend" id="dist-legend"></div><div class="chart" id="by-dist"></div></div>
+    <div class="panel"><h3>Make rate by defender distance (jumpers)</h3><div class="sub">16–30 ft shots. Openness matters more in the rebuilt data: tight-contested jumpers fall 29% of the time, wide open ones 43%.</div><div class="chart" id="by-def"></div></div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>What the model learned</h2>
+  <p class="muted text">Mean absolute SHAP value: how far, on average, each feature moves a shot's predicted log-odds. Shot distance and openness matter most; the shooter's season 3P% close behind. Height difference and closeout speed barely register.</p>
+  <div class="grid-2">
+    <div class="panel"><h3>Feature importance</h3><div class="sub">Held-out games, mean |SHAP|</div><div class="chart" id="importance"></div></div>
+    <div class="panel">
+      <h3>Each shot's SHAP value</h3>
+      <div class="controls"><select id="bee-feat" aria-label="Feature"></select></div>
+      <div class="sub">One dot per shot (1,500 held-out jumpers). Above zero: the feature made this shot more likely to go in than average.</div>
+      <div class="chart" id="bee"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="grid-2">
+    <div>
+      <h2>Build a shot</h2>
+      <p class="muted">The trained model runs in your browser. Move the sliders.</p>
+      <div class="panel">
+        <div id="sliders" style="display:grid;gap:14px"></div>
+        <div class="stat-row" style="grid-template-columns:1fr 1fr;margin-top:16px">
+          <div class="stat"><div class="k">Chance it goes in</div><div class="v" id="pred">–</div></div>
+          <div class="stat"><div class="k">vs. a typical jumper</div><div class="v" id="pred-d">–</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2>How much is there to learn?</h2>
+      <p class="muted">Not much, from one shot. Held-out AUC is <span id="auc"></span>: the model ranks a random make above a random miss <span id="auc-pct"></span> of the time, against 50% for a coin. Single jumpers are mostly noise, which is the poster's real finding: the things you can measure at release (space, distance, shooter) move a jumper between roughly 25% and 45%, but no single shot is predictable.</p>
+      <p class="callout">A 38% three-point shooter at 23 feet with the nearest defender 8 feet away is about a 40% shot. With the defender 2 feet away, it's about 26%.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="split">
+    <div class="text"><h2>Looking back</h2><p>The poster's direction of effects was right. Its sizes weren't, because most of its rows described the wrong moment.</p></div>
+    <ol class="lessons">
+      <li><strong>The release detector counted from the wrong end.</strong>It found the sharpest drop in the ball's acceleration in the second before the peak, then counted that position back from the peak instead of forward from the window's start. A release 0.8 s before the peak became 0.2 s before it, with the ball already in the air, and nothing checked that the nearest player was the shooter. The poster's data has 102,830 shots; the rebuild keeps 80,821 where the tracked shooter matches the play-by-play, and their distances agree with the scorer's within 3 ft 85% of the time.</li>
+      <li><strong>The right-hand hoop was at x = 85 ft instead of 88.75.</strong>Shots at that end measured up to 3.75 ft short.</li>
+      <li><strong>The defender was the opponent nearest the ball,</strong> not nearest the shooter.</li>
+      <li><strong>The jumper filter's second mask came from the unfiltered table.</strong>After filtering to 18–30 ft and resetting the index, a defender-distance mask computed on the full table was applied by position, so it kept effectively random rows.</li>
+      <li><strong>3P% wasn't shrunk.</strong>A 2-for-3 shooter was a 67% shooter. It's now shrunk toward the league's 35.4% with 100 attempts of prior.</li>
+      <li><strong>The train/test split was by shot.</strong>Shots from the same game sat on both sides. It's now by game.</li>
+    </ol>
+  </div>
+</section>
+
+<nav class="pager" aria-label="More projects"></nav>
+</div></main>
+<footer class="site-foot"></footer>
+<script type="module" src="js/shotmodel.js"></script>
+</body>
+</html>

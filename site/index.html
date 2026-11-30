@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA Projects</title>
+<meta name="description" content="Five NBA analytics projects from 2019-20, rebuilt: Elam ending odds, in-game win probability, shot-profile archetypes, where passes come from, and what makes a jumper go in.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23d4621b'/%3E%3Cpath d='M2 12h20M12 2v20M5 5c3 3 3 11 0 14M19 5c-3 3-3 11 0 14' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site-head"></header>
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span>analyzeball</span><span class="dot"></span><span>2019–2020</span><span class="dot"></span><span>rebuilt 2026</span></div>
+        <h1>Old basketball questions, <em>answered again.</em></h1>
+        <p class="lede">Five projects I built in 2019 and 2020 and wrote up on analyzeball.com: overtime odds, win probability, shot archetypes, passing maps and a shot model. I went back through every one, found the bugs, fixed them, and reran everything. Here is what holds up and what doesn't.</p>
+        <div class="page-meta"><a href="https://github.com/avyayv/nba-projects">Code on GitHub</a><a href="https://github.com/avyayv/nba-data">6 GB of tracking data</a><a href="https://nba.avyayv.com">What I'm building now →</a></div>
+      </div>
+      <div class="replay" id="hero-replay" aria-label="Animated replay"></div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="block" style="border-top:1px solid var(--line)">
+      <div class="text" style="margin-bottom:24px">
+        <h2>The projects</h2>
+        <p class="muted">Each page has the original idea, an interactive version of it, and a list of what 2020 me got wrong.</p>
+      </div>
+      <div class="projects" id="projects"></div>
+    </section>
+
+    <section class="block">
+      <div class="split">
+        <div class="text">
+          <h2>What going back taught me</h2>
+          <p>Almost every project had a bug that changed its numbers, and none of them were exotic: an index off by a filter, a substring match, a dictionary key checked before it was transformed. Notebooks made them easy to write and hard to see.</p>
+          <p>The rebuild keeps each idea and swaps the notebooks for small, tested Python modules, with one command (<code>uv run python -m nbaprojects.build</code>) regenerating every number on this site.</p>
+        </div>
+        <ol class="lessons" id="lessons"></ol>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="site-foot"></footer>
+<script type="module" src="js/home.js"></script>
+</body>
+</html>
