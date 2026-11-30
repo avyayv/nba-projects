@@ -1,4 +1,4 @@
-# analyzeball
+# nba-projects
 
 NBA analytics projects from 2020–21, most written up on analyzeball.com. Each folder was
 its own repo; they were merged here with their full commit histories.
