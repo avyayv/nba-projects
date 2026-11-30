@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-Game Win Probability</title>
+<meta name="description" content="A per-slice logistic win probability model, rebuilt with correct possession.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23d4621b'/%3E%3Cpath d='M2 12h20M12 2v20M5 5c3 3 3 11 0 14M19 5c-3 3-3 11 0 14' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site-head"></header>
+<main><div class="wrap">
+<section class="page-head">
+  <div class="eyebrow"><span>Project 2</span><span class="dot"></span><span>June 2020</span><span class="dot"></span><a href="https://github.com/basketballrelativity/py_ball">Written for py_ball</a></div>
+  <h1>In-game <em>win probability</em></h1>
+  <p class="lede">Every 3 seconds of game clock gets its own logistic regression on two inputs: the home team's lead and whether it has the ball. It's a simple model and the right shape for the problem. But one of its two inputs was wrong half the time.</p>
+</section>
+
+<section class="block">
+  <div class="stat-row" id="wp-stats"></div>
+</section>
+
+<section class="block">
+  <h2>Replay a 2018-19 game</h2>
+  <p class="muted text">Neither model saw 2018-19. The rebuilt model is in solid blue, the 2020 model dashed. Hover for the moment, the score and the probability.</p>
+  <div class="panel">
+    <div class="controls"><div class="seg" id="game-pick" role="group" aria-label="Game"></div></div>
+    <div class="legend" id="wp-legend"></div>
+    <div class="chart" id="wp-chart"></div>
+    <div class="chart" id="margin-chart"></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="grid-2">
+    <div>
+      <h2>What the ball is worth</h2>
+      <p class="muted">The possession coefficient in each slice of clock, in log-odds. Having the ball should matter more as the clock runs down, and in the rebuilt model it does: by the fourth quarter it's worth about a point of lead, and its weight in log-odds keeps climbing to the buzzer. The 2020 model, fed the wrong possession most of the time, learned that the ball is worth almost nothing, or less than nothing.</p>
+      <div class="panel"><div class="legend" id="coef-legend"></div><div class="chart" id="coef"></div></div>
+    </div>
+    <div>
+      <h2>Ask it</h2>
+      <p class="muted">Set the clock, the lead and who has the ball.</p>
+      <div class="panel">
+        <div class="controls" style="display:grid;grid-template-columns:1fr;gap:14px">
+          <label class="field"><div class="field-row"><span>Time left</span><span class="val" id="c-time-v"></span></div><input type="range" id="c-time" min="-300" max="2880" step="3" value="60"></label>
+          <label class="field"><div class="field-row"><span>Home lead</span><span class="val" id="c-lead-v"></span></div><input type="range" id="c-lead" min="-20" max="20" step="1" value="-2"></label>
+          <div class="seg" id="c-ball" role="group" aria-label="Possession"><button type="button" data-v="1" aria-pressed="true">Home ball</button><button type="button" data-v="0" aria-pressed="false">Away ball</button></div>
+        </div>
+        <div class="stat-row" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="stat"><div class="k">Rebuilt</div><div class="v" id="c-new">–</div></div>
+          <div class="stat"><div class="k">2020 model</div><div class="v" id="c-old">–</div></div>
+          <div class="stat"><div class="k">Score + clock</div><div class="v" id="c-sc">–</div></div>
+        </div>
+        <p class="faint" style="font-size:13px;margin:10px 0 0">Home team's chance to win. Negative time is overtime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>How good is it?</h2>
+  <p class="muted text">Brier score on every 3-second snapshot of the 1,230 games of 2018-19: the mean squared error of the probability, lower is better. "Score + clock" is the two-parameter normal model nba.avyayv.com uses for live games (no possession, no team ratings).</p>
+  <div class="grid-2">
+    <div class="panel table-scroll"><table class="tbl" id="brier"></table></div>
+    <div class="panel"><h3>Calibration, last five minutes</h3><div class="sub">When the model says 30%, does the home team win 30% of the time?</div><div class="legend" id="cal-legend"></div><div class="chart" id="cal"></div></div>
+  </div>
+  <p class="callout">The honest headline: through three quarters, possession barely matters and all three models are the same. In the last five minutes and in overtime, getting possession right cuts the error by 11–18%. And a two-number normal model is nearly as good as 960 regressions.</p>
+</section>
+
+<section class="block">
+  <div class="split">
+    <div class="text"><h2>Looking back</h2><p>The original was trained on 2013-14 to 2017-18 and evaluated on 2017-18, a season it had trained on. The rebuild trains on the same five seasons and tests on 2018-19, which neither model saw.</p></div>
+    <ol class="lessons">
+      <li><strong>Possession came from which side of the box score had text.</strong>If only the home team's column described an event, the home team "had the ball". After a made basket, a rebound by the defence or a foul, that's backwards. Checked before every shot in 2019-20, it was right 51% of the time, a coin flip. The rebuild reads possession from the event type (makes, defensive rebounds, turnovers and final free throws change it) and is right 98% of the time.</li>
+      <li><strong>Overtime overwrote the end of regulation.</strong>Overtime moments were folded onto the last five minutes of regulation, but the code checked whether the <em>unfolded</em> (negative) key existed, so every overtime moment reset its slice's training data instead of adding to it. Overtime now has its own slices.</li>
+      <li><strong>Every slice was fit alone.</strong>A 3-second slice has one row per game, about 6,000 in all. Each slice now borrows the 15 seconds on either side, which smooths the coefficients without blurring the clock.</li>
+      <li><strong>It was graded on its own homework.</strong>The reported Brier of 0.167 came from a season in the training set.</li>
+    </ol>
+  </div>
+</section>
+
+<nav class="pager" aria-label="More projects"></nav>
+</div></main>
+<footer class="site-foot"></footer>
+<script type="module" src="js/winprob.js"></script>
+</body>
+</html>

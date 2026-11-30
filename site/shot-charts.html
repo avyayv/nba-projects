@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shot Profile Archetypes</title>
+<meta name="description" content="Clustering NBA player shot profiles across three eras.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23d4621b'/%3E%3Cpath d='M2 12h20M12 2v20M5 5c3 3 3 11 0 14M19 5c-3 3-3 11 0 14' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="site-head"></header>
+<main><div class="wrap">
+<section class="page-head">
+  <div class="eyebrow"><span>Project 3</span><span class="dot"></span><span>December 2019</span><span class="dot"></span><a href="https://analyzeball.com/2019/12/24/clustering-nba-shot-charts-part-2/">Original post</a></div>
+  <h1>Five kinds of <em>shooter</em></h1>
+  <p class="lede">Describe every player-season by where its shots come from, cluster those profiles, and you get five archetypes. Fit them on 2016–19, then sort players from 1999–2002 and 2008–11 into the same five, and you can watch the league reshape itself.</p>
+</section>
+
+<section class="block">
+  <h2>The league, three times</h2>
+  <p class="muted text">Share of players (200+ shots in a season) in each archetype. Hover a segment for the count.</p>
+  <div class="panel">
+    <div class="legend" id="era-legend"></div>
+    <div class="chart" id="eras"></div>
+  </div>
+</section>
+
+<section class="block">
+  <h2>The archetypes</h2>
+  <p class="muted text">Where each archetype's shots land, from every 2016–19 shot by its players, and its average shot mix across eight zones. Switch eras to see who fit each mould.</p>
+  <div class="controls"><div class="seg" id="era-pick" role="group" aria-label="Era for examples"></div></div>
+  <div class="grid-3" id="clusters" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+</section>
+
+<section class="block">
+  <div class="grid-2">
+    <div>
+      <h2>Find a player</h2>
+      <p class="muted">Every player-season with 200+ shots in the three eras.</p>
+      <div class="panel">
+        <div class="controls"><input type="search" id="q" placeholder="Search players, e.g. Nowitzki" style="flex:1" aria-label="Search players"></div>
+        <div class="table-scroll" style="max-height:440px;overflow-y:auto"><table class="tbl" id="players"></table></div>
+      </div>
+    </div>
+    <div>
+      <h2>Efficiency by archetype</h2>
+      <p class="muted">Effective field goal percentage, weighted by attempts. Every archetype got more efficient. Rim runners were the most efficient in every era and mid-range creators the least.</p>
+      <div class="panel"><div class="legend" id="efg-legend"></div><div class="chart" id="efg"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="split">
+    <div class="text">
+      <h2>Looking back</h2>
+      <p>The original found the same broad story, but its features were mostly noise from a matching bug.</p>
+      <div class="panel" style="margin-top:20px"><h3>Choosing five</h3><div class="sub">K-means inertia by number of clusters, 2016–19. There's no sharp elbow; five is a judgement call, kept from the original.</div><div class="chart" id="elbow"></div></div>
+    </div>
+    <ol class="lessons">
+      <li><strong>A substring match counted most shots two or three times.</strong>Zones were matched with <code>'C' in zone_area</code>. That's true for "Center(C)", "Left Side Center(LC)" and "Right Side Center(RC)", and <code>'R' in "Right Side Center(RC)"</code> is true too, so wing shots landed in up to three of the 14 features. Zones are now matched exactly.</li>
+      <li><strong>Every player counted, however few shots.</strong>A 3-for-5 season had the same weight as a 1,500-shot one and its shares were mostly noise. Only player-seasons with 200+ attempts are clustered now.</li>
+      <li><strong>Left and right were separate features.</strong>A left-wing three and a right-wing three are the same shot for this purpose. Eight symmetric zones replace fourteen.</li>
+      <li><strong>Cluster names were assigned by hand</strong> to whatever order k-means returned. They're now named from their centres (most rim, most threes, most mid-range...), so a refit can't shuffle them.</li>
+    </ol>
+  </div>
+</section>
+
+<nav class="pager" aria-label="More projects"></nav>
+</div></main>
+<footer class="site-foot"></footer>
+<script type="module" src="js/shotcharts.js"></script>
+</body>
+</html>
